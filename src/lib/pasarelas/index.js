@@ -9,8 +9,10 @@ const ADAPTADORES = {
   mock,
 }
 
-export function obtenerAdaptador() {
-  const activo = process.env.PASARELA_ACTIVA ?? 'mock'
+// Sin argumento resuelve el adaptador activo del entorno. Con nombre resuelve
+// uno concreto, útil para reconsultar operaciones viejas aunque cambie el activo.
+export function obtenerAdaptador(nombre) {
+  const activo = nombre ?? process.env.PASARELA_ACTIVA ?? 'mock'
   const adaptador = ADAPTADORES[activo]
 
   if (!adaptador) {
