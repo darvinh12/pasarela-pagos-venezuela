@@ -27,17 +27,10 @@ const PATRON_MONTO = /^\d+\.\d{2}$/
 const PATRON_TELEFONO = /^04(12|14|16|24|26)\d{7}$/
 const PATRON_CEDULA = /^([VE])-?(\d{6,9})$/i
 
-export function validarDatosPago(datos = {}) {
-  const { montoBs, referencia, telefonoCliente, cedulaCliente, bancoCliente } = datos
+// Valida solo los datos que escribe el cliente en el formulario. El checkout
+// la usa en el navegador y validarDatosPago la reutiliza en el servidor.
+export function validarDatosCliente({ telefonoCliente, cedulaCliente, bancoCliente } = {}) {
   const errores = {}
-
-  if (typeof montoBs !== 'string' || !PATRON_MONTO.test(montoBs) || montoBs === '0.00') {
-    errores.montoBs = 'El monto debe ser un string en bolívares con dos decimales y mayor que cero'
-  }
-
-  if (typeof referencia !== 'string' || referencia.trim() === '') {
-    errores.referencia = 'La referencia de la orden es obligatoria'
-  }
 
   if (typeof telefonoCliente !== 'string' || !PATRON_TELEFONO.test(telefonoCliente)) {
     errores.telefonoCliente = 'El teléfono debe ser un móvil venezolano de 11 dígitos, por ejemplo 04141234567'
@@ -64,12 +57,37 @@ export function validarDatosPago(datos = {}) {
 
   return {
     valido: true,
+    datos: { telefonoCliente, cedulaCliente: cedulaNormalizada, bancoCliente },
+  }
+}
+
+export function validarDatosPago(datos = {}) {
+  const { montoBs, referencia } = datos
+  const errores = {}
+
+  if (typeof montoBs !== 'string' || !PATRON_MONTO.test(montoBs) || montoBs === '0.00') {
+    errores.montoBs = 'El monto debe ser un string en bolívares con dos decimales y mayor que cero'
+  }
+
+  if (typeof referencia !== 'string' || referencia.trim() === '') {
+    errores.referencia = 'La referencia de la orden es obligatoria'
+  }
+
+  const cliente = validarDatosCliente(datos)
+  if (!cliente.valido) {
+    Object.assign(errores, cliente.errores)
+  }
+
+  if (Object.keys(errores).length > 0) {
+    return { valido: false, errores }
+  }
+
+  return {
+    valido: true,
     datos: {
       montoBs,
       referencia: referencia.trim(),
-      telefonoCliente,
-      cedulaCliente: cedulaNormalizada,
-      bancoCliente,
+      ...cliente.datos,
     },
   }
 }

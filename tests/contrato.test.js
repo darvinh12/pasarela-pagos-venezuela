@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ESTADOS, BANCOS, validarDatosPago } from '../src/lib/pasarelas/contrato.js'
+import { ESTADOS, BANCOS, validarDatosPago, validarDatosCliente } from '../src/lib/pasarelas/contrato.js'
 
 const datosValidos = {
   montoBs: '1293.75',
@@ -69,6 +69,22 @@ test('banco fuera de la lista se rechaza', () => {
   const resultado = validarDatosPago({ ...datosValidos, bancoCliente: '9999' })
   assert.equal(resultado.valido, false)
   assert.ok(resultado.errores.bancoCliente)
+})
+
+test('validarDatosCliente valida solo los campos del cliente', () => {
+  const ok = validarDatosCliente({
+    telefonoCliente: '04141234567',
+    cedulaCliente: 'v-12345678',
+    bancoCliente: '0134',
+  })
+  assert.equal(ok.valido, true)
+  assert.equal(ok.datos.cedulaCliente, 'V12345678')
+
+  const mal = validarDatosCliente({ telefonoCliente: '123', cedulaCliente: 'X', bancoCliente: '9999' })
+  assert.equal(mal.valido, false)
+  assert.ok(mal.errores.telefonoCliente)
+  assert.ok(mal.errores.cedulaCliente)
+  assert.ok(mal.errores.bancoCliente)
 })
 
 test('los errores acumulan todos los campos fallidos a la vez', () => {

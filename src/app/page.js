@@ -1,7 +1,10 @@
+import Catalogo from '../components/Catalogo.js'
+import { PRODUCTOS } from '../lib/productos.js'
+
 export default function Inicio() {
   return (
-    <main className="grid min-h-[100dvh] place-items-center">
-      <p className="font-display text-3xl">Meridiano</p>
+    <main id="contenido" className="min-h-[100dvh]">
+      <Catalogo productos={PRODUCTOS} />
     </main>
   )
 }
