@@ -8,6 +8,13 @@ process.env.PASARELA_ACTIVA = 'mock'
 process.env.TASA_BCV = '103.50'
 process.env.MOCK_TASA_RECHAZO = '0'
 
+// Sin red en las pruebas: la tasa cae al respaldo del entorno (103.50), así los
+// montos esperados son estables. Un test puntual inyecta una tasa en vivo.
+globalThis.__tasaBcv = { valor: null, expira: 0 }
+globalThis.fetch = async () => {
+  throw new Error('sin red en test')
+}
+
 const { POST } = await import('../src/app/api/pagos/route.js')
 const { GET } = await import('../src/app/api/pagos/[id]/route.js')
 const { actualizarOperacion, obtenerOperacion } = await import('../src/lib/operaciones.js')
@@ -50,6 +57,24 @@ test('POST crea la operación, congela montos y responde pendiente', async () =>
   assert.equal(guardada.estado, 'pendiente')
   assert.ok(guardada.idOperacionBanco.startsWith('MOCK-A-'))
   assert.equal(guardada.telefonoCliente, '0414*****11')
+})
+
+test('POST congela la tasa BCV en vivo cuando la fuente responde', async () => {
+  const fetchSinRed = globalThis.fetch
+  globalThis.__tasaBcv = { valor: null, expira: 0 }
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ promedio: 674.9305, fechaActualizacion: '2026-07-07T00:00:00-04:00' }),
+  })
+  try {
+    const cuerpo = await (await POST(peticionPost(compraValida))).json()
+    assert.equal(cuerpo.tasaBcv, '674.93')
+    assert.equal(cuerpo.montoUsd, '19.00')
+    assert.equal(cuerpo.montoBs, '12823.67')
+  } finally {
+    globalThis.fetch = fetchSinRed
+    globalThis.__tasaBcv = { valor: null, expira: 0 }
+  }
 })
 
 test('GET devuelve pendiente mientras el banco no resuelve', async () => {

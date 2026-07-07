@@ -4,6 +4,7 @@ import { CarritoProvider } from '../components/CarritoProvider.js'
 import Header from '../components/Header.js'
 import Carrito from '../components/Carrito.js'
 import Footer from '../components/Footer.js'
+import { obtenerTasaBcv } from '../lib/tasa-bcv.js'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -26,8 +27,8 @@ export const metadata = {
     'Tienda de demostración de la pasarela de pagos venezolana. Catálogo ficticio con checkout C2P real de punta a punta.',
 }
 
-export default function RootLayout({ children }) {
-  const tasaBcv = process.env.TASA_BCV ?? '103.50'
+export default async function RootLayout({ children }) {
+  const { tasa: tasaBcv } = await obtenerTasaBcv()
 
   return (
     <html lang="es" className={`${fraunces.variable} ${instrument.variable}`}>

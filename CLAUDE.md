@@ -70,7 +70,7 @@ Queda fuera del MVP todo lo que no sea el flujo de cobro, o sea usuarios registr
 
 ## Estado actual
 
-MVP construido y verificado de punta a punta el 7 de julio de 2026. La tienda Meridiano (Next.js 15, Tailwind 4, GSAP) tiene catálogo de ocho productos, carrito persistente, checkout C2P con polling, página de confirmación reconsultable y panel de operaciones. El adaptador mock es determinista (teléfono terminado en 00 rechaza, en 99 vence, el resto aprueba) y las operaciones quedan en SQLite con los datos del cliente enmascarados. Hay 47 tests con node:test sobre la lógica y la API. Ver [ARQUITECTURA.md](ARQUITECTURA.md) para el diseño técnico del adaptador y [BANCOS.md](BANCOS.md) para el detalle por banco y lo que falta averiguar.
+MVP construido y verificado de punta a punta el 7 de julio de 2026. La tienda Meridiano (Next.js 15, Tailwind 4, GSAP) tiene catálogo de ocho productos, carrito persistente, checkout C2P con polling, página de confirmación reconsultable y panel de operaciones. El adaptador mock es determinista (teléfono terminado en 00 rechaza, en 99 vence, el resto aprueba) y las operaciones quedan en SQLite con los datos del cliente enmascarados. La tasa BCV se toma en vivo de DolarAPI con caché y respaldo a la tasa del entorno (`src/lib/tasa-bcv.js`, endpoint `GET /api/tasa`), y se congela en la orden al cobrar. Hay 59 tests con node:test sobre la lógica y la API. Ver [ARQUITECTURA.md](ARQUITECTURA.md) para el diseño técnico del adaptador y [BANCOS.md](BANCOS.md) para el detalle por banco y lo que falta averiguar.
 
 ## Próximos pasos
 

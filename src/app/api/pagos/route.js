@@ -8,6 +8,7 @@ import { obtenerProducto } from '../../../lib/productos.js'
 import { crearOperacion, actualizarOperacion } from '../../../lib/operaciones.js'
 import { permitirPeticion } from '../../../lib/rate-limit.js'
 import { aCentavos, deCentavos, usdABs } from '../../../lib/moneda.js'
+import { obtenerTasaBcv } from '../../../lib/tasa-bcv.js'
 
 function validarItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
@@ -57,7 +58,7 @@ export async function POST(request) {
     return Response.json({ errores: validacionItems.errores }, { status: 400 })
   }
 
-  const tasaBcv = process.env.TASA_BCV ?? '103.50'
+  const { tasa: tasaBcv } = await obtenerTasaBcv()
   const montoUsd = validacionItems.montoUsd
   const montoBs = usdABs(montoUsd, tasaBcv)
   const referencia = generarReferencia()

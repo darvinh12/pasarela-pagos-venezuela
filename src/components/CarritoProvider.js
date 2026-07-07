@@ -11,6 +11,21 @@ export function CarritoProvider({ tasaBcv, children }) {
   const [items, setItems] = useState([])
   const [abierto, setAbierto] = useState(false)
   const [hidratado, setHidratado] = useState(false)
+  // Arranca con la tasa del servidor y la actualiza a la del BCV en vivo al montar.
+  const [tasa, setTasa] = useState(tasaBcv)
+
+  useEffect(() => {
+    const controlador = new AbortController()
+    fetch('/api/tasa', { signal: controlador.signal })
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos) => {
+        if (datos?.tasa) setTasa(datos.tasa)
+      })
+      .catch(() => {
+        // Sin tasa en vivo se mantiene la del servidor, no se interrumpe la compra.
+      })
+    return () => controlador.abort()
+  }, [])
 
   useEffect(() => {
     try {
@@ -73,7 +88,7 @@ export function CarritoProvider({ tasaBcv, children }) {
       detalle,
       totalUsd: deCentavos(totalCentavos),
       cantidadTotal: items.reduce((acumulado, item) => acumulado + item.cantidad, 0),
-      tasaBcv,
+      tasaBcv: tasa,
       abierto,
       hidratado,
       setAbierto,
@@ -82,7 +97,7 @@ export function CarritoProvider({ tasaBcv, children }) {
       quitar,
       vaciar,
     }
-  }, [items, tasaBcv, abierto, hidratado, agregar, cambiarCantidad, quitar, vaciar])
+  }, [items, tasa, abierto, hidratado, agregar, cambiarCantidad, quitar, vaciar])
 
   return <CarritoContexto value={valor}>{children}</CarritoContexto>
 }

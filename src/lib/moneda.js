@@ -31,6 +31,15 @@ export function sumarMontos(montos) {
   return deCentavos(total)
 }
 
+// Convierte un número arbitrario (por ejemplo la tasa que devuelve un banco o
+// una API) al string de dos decimales que usa el resto del sistema.
+export function numeroAMonto(numero) {
+  if (typeof numero !== 'number' || !Number.isFinite(numero) || numero <= 0) {
+    throw new Error(`Número inválido para monto: ${numero}`)
+  }
+  return deCentavos(Math.round(numero * 100))
+}
+
 function agruparMiles(enteros) {
   return enteros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }

@@ -39,6 +39,7 @@ confirmarPago(idOperacion)
 Notas del contrato:
 
 - Los montos van siempre en bolívares con dos decimales, como string para evitar errores de coma flotante. Si la tienda muestra precios en dólares, la conversión a tasa BCV ocurre antes de llamar al adaptador y el monto en bolívares queda congelado en la orden.
+- La tasa BCV se obtiene automáticamente de una fuente pública (DolarAPI por defecto) a través de `src/lib/tasa-bcv.js`, que la cachea en memoria y cae a la tasa fija del entorno `TASA_BCV` si la fuente no responde, así el cobro nunca se queda sin tasa. El endpoint `GET /api/tasa` la expone para los estimados en vivo de la interfaz.
 - `estado` usa solo esos tres valores. Cada adaptador traduce los códigos propios del banco a estos tres.
 - Los errores de red o del banco no revientan hacia el cliente, se traducen a `{ estado: 'pendiente', mensaje }` y la operación queda reconsultable.
 

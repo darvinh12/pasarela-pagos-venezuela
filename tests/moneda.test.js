@@ -7,6 +7,7 @@ import {
   sumarMontos,
   formatearBs,
   formatearUsd,
+  numeroAMonto,
 } from '../src/lib/moneda.js'
 
 test('aCentavos convierte string con dos decimales a entero', () => {
@@ -39,6 +40,19 @@ test('sumarMontos acumula sin errores de flotante', () => {
   assert.equal(sumarMontos(['10.00', '2.50']), '12.50')
   assert.equal(sumarMontos(['0.10', '0.20']), '0.30')
   assert.equal(sumarMontos([]), '0.00')
+})
+
+test('numeroAMonto redondea un número a string con dos decimales', () => {
+  assert.equal(numeroAMonto(674.9305), '674.93')
+  assert.equal(numeroAMonto(103.5), '103.50')
+  assert.equal(numeroAMonto(103.505), '103.51')
+  assert.equal(numeroAMonto(1), '1.00')
+})
+
+test('numeroAMonto rechaza valores no positivos o no finitos', () => {
+  for (const invalido of [0, -1, NaN, Infinity, '103.50', null, undefined]) {
+    assert.throws(() => numeroAMonto(invalido), /Número inválido/)
+  }
 })
 
 test('formatearBs y formatearUsd usan formato venezolano', () => {

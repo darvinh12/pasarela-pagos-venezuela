@@ -31,7 +31,9 @@ function Campo({ etiqueta, ayuda, error, children }) {
 
 export default function CheckoutCliente({ tasaBcv }) {
   const router = useRouter()
-  const { detalle, totalUsd, hidratado, vaciar } = useCarrito()
+  const { detalle, totalUsd, hidratado, vaciar, tasaBcv: tasaContexto } = useCarrito()
+  // El contexto trae la tasa en vivo; el prop del servidor es el respaldo inicial.
+  const tasaVigente = tasaContexto ?? tasaBcv
 
   const [fase, setFase] = useState('formulario')
   const [telefono, setTelefono] = useState('')
@@ -173,7 +175,7 @@ export default function CheckoutCliente({ tasaBcv }) {
     )
   }
 
-  const montoBsMostrado = operacion?.montoBs ?? usdABs(totalUsd, tasaBcv)
+  const montoBsMostrado = operacion?.montoBs ?? usdABs(totalUsd, tasaVigente)
 
   return (
     <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-12 md:px-8 lg:grid-cols-12 lg:py-16">
@@ -348,7 +350,7 @@ export default function CheckoutCliente({ tasaBcv }) {
             </div>
             <div className="flex justify-between">
               <dt className="text-humo">Tasa BCV</dt>
-              <dd className="font-mono">Bs {operacion?.tasaBcv ?? tasaBcv} / USD</dd>
+              <dd className="font-mono">Bs {operacion?.tasaBcv ?? tasaVigente} / USD</dd>
             </div>
             <div className="flex items-baseline justify-between pt-2">
               <dt className="font-medium">Total a pagar</dt>
